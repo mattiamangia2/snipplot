@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chartzero"
+version = "0.1.0"
+description = "Charts made of cut paper: bars, lines and dots as SVG, PNG, GIF or MP4"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "src/chartzero/fonts/OFL.txt"]
+authors = [{ name = "Mattia Mangia" }]
+keywords = ["charts", "data visualization", "svg", "animation", "paper"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = []
+
+[project.optional-dependencies]
+image = ["resvg-py>=0.2", "pillow>=10"]
+dev = ["pytest>=8", "pandas>=2", "resvg-py>=0.2", "pillow>=10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chartzero"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
