@@ -157,3 +157,13 @@ def test_examples_of_the_readme_run(tmp_path, monkeypatch):
     assert {"visits.png", "small.png", "slow.gif"} <= {f.name for f in tmp_path.iterdir()}
     for picture in re.findall(r"\]\((docs/[^)]+)\)", readme):
         assert (Path(__file__).parent.parent / picture).exists()
+
+
+def test_pictures_never_contact_a_server():
+    links = re.findall(r"https?://[^\"' )]+", cz.bars(ROWS, "place", "out").svg())
+    assert set(links) == {"http://www.w3.org/2000/svg"}  # the name of the SVG format, not a call
+
+
+def test_font_licence_is_in_the_package():
+    text = (Path(cz.__file__).parent / "fonts" / "OFL.txt").read_text("utf-8")
+    assert "Bricolage Grotesque Project Authors" in text and "Version 1.1" in text

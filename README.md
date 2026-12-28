@@ -198,6 +198,6 @@ python examples/gallery.py   # draws the pictures of this page
 
 ## Licence
 
-The code is MIT. The font, [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), has its own [Open Font License](src/chartzero/fonts/OFL.txt).
+The code is MIT. The font, [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), has its own [Open Font License](src/chartzero/fonts/OFL.txt). The pictures you make are yours. Every part that comes from other people is listed in [THIRD_PARTY.md](https://github.com/mattiamangia2/chartzero/blob/main/THIRD_PARTY.md).
 
 The Scotland numbers come from William Playfair's bar chart of 1786. They are measured on a scan of the original, so they are approximate. The other numbers on this page are invented.

@@ -9,7 +9,7 @@ description = "Charts made of cut paper: bars, lines and dots as SVG, PNG, GIF o
 dynamic = ["readme"]
 requires-python = ">=3.10"
 license = "MIT AND OFL-1.1"
-license-files = ["LICENSE", "src/chartzero/fonts/OFL.txt"]
+license-files = ["LICENSE", "THIRD_PARTY.md", "src/chartzero/fonts/OFL.txt"]
 authors = [{ name = "Mattia Mangia" }]
 keywords = ["charts", "data visualization", "svg", "animation", "paper"]
 classifiers = [
