@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 FONT = "Bricolage Grotesque"
 
 DEFS = (
-    '<filter id="cz-shadow" x="-20%" y="-20%" width="140%" height="150%">'
+    '<filter id="cz-shadow" x="-50%" y="-50%" width="200%" height="230%">'
     '<feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#060A32" flood-opacity=".38"/></filter>'
     '<filter id="cz-grain" x="0" y="0" width="100%" height="100%">'
     '<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/>'
