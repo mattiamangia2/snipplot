@@ -114,3 +114,15 @@ def test_readme_example():
     assert "Łódź 東京" in texts(cz.bars({**trade, "place": ["Łódź 東京", "Russia"]}, "place", "exports"))
     chart = cz.bars(trade, "place", ["exports", "imports"], title="Scotland's trade in 1781", highlight="Russia")
     assert "Scotland's trade in 1781" in texts(chart)
+
+
+def test_names_of_close_dots_do_not_disappear():
+    close = {"x": [0, 5.4, 6.1, 6.9], "y": [80, 58.2, 56.8, 57.8], "n": ["Italy", "Rwanda", "Nigeria", "Afghanistan"]}
+    chart = cz.dots(close, "x", "y", label="n", highlight=["Rwanda", "Nigeria", "Afghanistan"])
+    assert {"Rwanda", "Nigeria", "Afghanistan"} <= set(texts(chart))
+
+
+def test_highlighted_ribbon_is_on_top():
+    chart = cz.lines({"x": [1, 2], "a": [1, 2], "b": [2, 1]}, "x", ["a", "b"], highlight="a")
+    svg = chart.svg()
+    assert svg.rindex(f'stroke="{chart.theme.series[0]}"') > svg.rindex(f'stroke="{chart.theme.series[1]}"')
