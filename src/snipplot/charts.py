@@ -17,7 +17,7 @@ LABEL_GAP = 36  # free space between the names and everything else
 
 @lru_cache
 def _font_css():
-    raw = files("chartzero").joinpath("fonts/BricolageGrotesque-ExtraBold.woff2").read_bytes()
+    raw = files("snipplot").joinpath("fonts/BricolageGrotesque-ExtraBold.woff2").read_bytes()
     data = base64.b64encode(raw).decode()
     return (f"<style>@font-face{{font-family:'{p.FONT}';font-weight:800;"
             f"src:url(data:font/woff2;base64,{data}) format('woff2')}}</style>")
@@ -94,7 +94,7 @@ class Chart:
                 f"<title>{p.escape(self.title or 'Chart')}</title>"
                 f"{_font_css() if embed_font else ''}<defs>{p.DEFS}</defs>"
                 f'<rect width="{w}" height="{h}" fill="{self.theme.background}"/>{self.fragment(t)}'
-                f'<rect width="{w}" height="{h}" filter="url(#cz-grain)" opacity=".28"/></svg>')
+                f'<rect width="{w}" height="{h}" filter="url(#snip-grain)" opacity=".28"/></svg>')
 
     def save(self, path, **options):
         return save(self, path, **options)

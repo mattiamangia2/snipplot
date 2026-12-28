@@ -1,4 +1,4 @@
-"""chartzero: charts made of cut paper."""
+"""snipplot: charts made of cut paper."""
 
 from .charts import bars, dots, lines
 from .theme import THEMES, Theme

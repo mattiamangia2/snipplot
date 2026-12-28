@@ -1,4 +1,4 @@
-# chartzero
+# snipplot
 
 You give it a table, you choose one of three charts, and it returns a picture or an animation in cut paper.
 
@@ -21,7 +21,7 @@ You need Python 3.10 or newer. Without `[image]` the library has no dependencies
 ## Your first chart
 
 ```python
-import chartzero as cz
+import snipplot as sp
 
 # 1. The table: one list for each column
 data = {
@@ -30,7 +30,7 @@ data = {
 }
 
 # 2. The chart: the table, the column with the names, the column with the numbers
-chart = cz.bars(data, "city", "visits", title="Visits by city", theme="cream", highlight="Paris")
+chart = sp.bars(data, "city", "visits", title="Visits by city", theme="cream", highlight="Paris")
 
 # 3. The file
 chart.save("visits.png")
@@ -44,9 +44,9 @@ The table can also be a list of dicts, or a pandas or polars DataFrame. In a Jup
 
 | Your question | Chart | Example |
 | --- | --- | --- |
-| Which category is bigger? | `cz.bars(data, label, values)` | Visits by city |
-| How does it change through time? | `cz.lines(data, x, y)` | Visits by month |
-| Do two numbers move together? | `cz.dots(data, x, y)` | Price and sales for each product |
+| Which category is bigger? | `sp.bars(data, label, values)` | Visits by city |
+| How does it change through time? | `sp.lines(data, x, y)` | Visits by month |
+| Do two numbers move together? | `sp.dots(data, x, y)` | Price and sales for each product |
 
 ### Bars
 
@@ -59,7 +59,7 @@ trade = {
     "imports": [194, 207, 48],
 }
 
-cz.bars(trade, "place", ["exports", "imports"], names=["Exports", "Imports"], title="Scotland's trade in 1781")
+sp.bars(trade, "place", ["exports", "imports"], names=["Exports", "Imports"], title="Scotland's trade in 1781")
 ```
 
 ### Lines
@@ -73,7 +73,7 @@ visits = {
     "screen": [9, 8, 8, 7, 7, 5, 4, 4],
 }
 
-cz.lines(visits, "month", ["paper", "screen"], names=["Paper", "Screen"], theme="pink",
+sp.lines(visits, "month", ["paper", "screen"], names=["Paper", "Screen"], theme="pink",
          title="A missing month cuts the ribbon")
 ```
 
@@ -84,7 +84,7 @@ cz.lines(visits, "month", ["paper", "screen"], names=["Paper", "Screen"], theme=
 Each row becomes one dot. With `label`, the dots can have a name.
 
 ```python
-cz.dots(trade, "exports", "imports", label="place", highlight="Russia", theme="coral")
+sp.dots(trade, "exports", "imports", label="place", highlight="Russia", theme="coral")
 ```
 
 With all 17 places of the original data, and four of them highlighted:
@@ -138,7 +138,7 @@ With 12 dots or fewer, every dot shows its name if there is space. With more dot
 ### Write the numbers your way
 
 ```python
-cz.bars(data, "city", "visits", number_format=lambda v: f"{v:.0f} visits")
+sp.bars(data, "city", "visits", number_format=lambda v: f"{v:.0f} visits")
 ```
 
 ## Colours
@@ -150,13 +150,13 @@ cz.bars(data, "city", "visits", number_format=lambda v: f"{v:.0f} visits")
 You can also make your own theme:
 
 ```python
-forest = cz.Theme(
+forest = sp.Theme(
     background="#0B3D2E",            # the big sheet of paper
     ink="#FFFFFF",                   # the text
     series=("#FFB400", "#7FD1AE"),   # one colour for each column of numbers
 )
 
-cz.bars(trade, "place", ["exports", "imports"], theme=forest)
+sp.bars(trade, "place", ["exports", "imports"], theme=forest)
 ```
 
 ## Save
@@ -198,6 +198,6 @@ python examples/gallery.py   # draws the pictures of this page
 
 ## Licence
 
-The code is MIT. The font, [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), has its own [Open Font License](src/chartzero/fonts/OFL.txt). The pictures you make are yours. Every part that comes from other people is listed in [THIRD_PARTY.md](https://github.com/mattiamangia2/chartzero/blob/main/THIRD_PARTY.md).
+The code is MIT. The font, [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), has its own [Open Font License](src/snipplot/fonts/OFL.txt). The pictures you make are yours. Every part that comes from other people is listed in [THIRD_PARTY.md](https://github.com/mattiamangia2/snipplot/blob/main/THIRD_PARTY.md).
 
 The Scotland numbers come from William Playfair's bar chart of 1786. They are measured on a scan of the original, so they are approximate. The other numbers on this page are invented.
