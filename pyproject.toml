@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "chartzero"
 version = "0.1.0"
 description = "Charts made of cut paper: bars, lines and dots as SVG, PNG, GIF or MP4"
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.10"
 license = "MIT AND OFL-1.1"
 license-files = ["LICENSE", "src/chartzero/fonts/OFL.txt"]
@@ -23,6 +23,22 @@ dependencies = []
 [project.optional-dependencies]
 image = ["resvg-py>=0.2", "pillow>=10"]
 dev = ["pytest>=8", "pandas>=2", "resvg-py>=0.2", "pillow>=10"]
+
+[project.urls]
+Source = "https://github.com/mattiamangia2/chartzero"
+Issues = "https://github.com/mattiamangia2/chartzero/issues"
+
+# PyPI can't open the relative links of the README, so the build makes them complete.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((docs/[^)]+)\)'
+replacement = '](https://raw.githubusercontent.com/mattiamangia2/chartzero/main/\1)'
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((src/[^)]+)\)'
+replacement = '](https://github.com/mattiamangia2/chartzero/blob/main/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/chartzero"]
