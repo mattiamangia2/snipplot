@@ -359,7 +359,8 @@ class Dots(_Axes):
             wide = p.text_width(name, size)
             middle = min(max(px - wide / 2, x), x + width - wide)  # above or below, but inside the picture
             places = [(px + gap, py + size * 0.33), (px - gap - wide, py + size * 0.33),
-                      (middle, py - gap), (middle, py + gap + size * 0.7)]
+                      (middle, py - gap), (middle, py + gap + size * 0.7),
+                      (middle, py - gap - size), (middle, py + gap + size * 1.7)]
             for tx, ty in places:
                 spot = (tx, ty - size * 0.75, tx + wide, ty + size * 0.2)
                 inside = spot[0] >= x and spot[2] <= x + width
