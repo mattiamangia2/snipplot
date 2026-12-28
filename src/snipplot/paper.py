@@ -9,11 +9,11 @@ from xml.sax.saxutils import escape
 FONT = "Bricolage Grotesque"
 
 DEFS = (
-    '<filter id="cz-shadow" x="-50%" y="-50%" width="200%" height="230%">'
+    '<filter id="snip-shadow" x="-50%" y="-50%" width="200%" height="230%">'
     '<feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#060A32" flood-opacity=".38"/></filter>'
-    '<filter id="cz-shadow-small" x="-80%" y="-80%" width="260%" height="290%">'
+    '<filter id="snip-shadow-small" x="-80%" y="-80%" width="260%" height="290%">'
     '<feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#060A32" flood-opacity=".38"/></filter>'
-    '<filter id="cz-grain" x="0" y="0" width="100%" height="100%">'
+    '<filter id="snip-grain" x="0" y="0" width="100%" height="100%">'
     '<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/>'
     '<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0 0 0 -.17"/></filter>'
 )
@@ -48,11 +48,11 @@ def wobble(seed, t, degrees=0.18):
 
 # ---- shapes
 
-def group(inner, transform="", opacity=1.0, shadow="cz-shadow"):
+def group(inner, transform="", opacity=1.0, shadow="snip-shadow"):
     attrs = f' transform="{transform}"' if transform else ""
     if opacity < 1:
         attrs += f' opacity="{n(opacity)}"'
-    return f'<g class="cz-paper" filter="url(#{shadow})"{attrs}>{inner}</g>'
+    return f'<g class="snip-paper" filter="url(#{shadow})"{attrs}>{inner}</g>'
 
 
 def strip(x, y, width, height, fill, seed, t=0.0, opacity=1.0):
@@ -68,7 +68,7 @@ def strip(x, y, width, height, fill, seed, t=0.0, opacity=1.0):
 
 def disc(x, y, radius, fill, opacity=1.0, transform=""):
     return group(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(radius)}" fill="{fill}"/>', transform, opacity,
-                 "cz-shadow" if radius >= 14 else "cz-shadow-small")
+                 "snip-shadow" if radius >= 14 else "snip-shadow-small")
 
 
 def ribbon(points, width, fill, shown=1.0, opacity=1.0):
@@ -91,7 +91,7 @@ def ribbon(points, width, fill, shown=1.0, opacity=1.0):
 
 @lru_cache
 def _widths():
-    return json.loads(files("chartzero").joinpath("fonts/widths.json").read_text("utf-8"))
+    return json.loads(files("snipplot").joinpath("fonts/widths.json").read_text("utf-8"))
 
 
 def text_width(value, size):

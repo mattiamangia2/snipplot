@@ -16,13 +16,13 @@ def _tools():
         import resvg_py
         from PIL import Image
     except ImportError:
-        raise ImportError('Images need extra packages: pip install "chartzero[image]"') from None
+        raise ImportError('Images need extra packages: pip install "snipplot[image]"') from None
     return resvg_py, Image
 
 
 def png(svg, scale=1.0):
     resvg_py, _ = _tools()
-    font = files("chartzero").joinpath("fonts/BricolageGrotesque-ExtraBold.ttf")
+    font = files("snipplot").joinpath("fonts/BricolageGrotesque-ExtraBold.ttf")
     # Letters that our font does not have (Greek, Chinese, emoji) come from the fonts of the computer.
     known = all(c in _widths() or c.isspace() for t in re.findall(r"<text[^>]*>([^<]*)", svg) for c in unescape(t))
     return bytes(resvg_py.svg_to_bytes(svg_string=svg, font_files=[str(font)], skip_system_fonts=known, zoom=scale))
