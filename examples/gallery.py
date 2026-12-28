@@ -20,3 +20,10 @@ cz.dots(trade, "exports", "imports", label="place", highlight=["Ireland", "Russi
 visits = {"month": [1, 2, 3, 4, 5, 6, 7, 8], "Paper": [3, 5, 4, None, 8, 9, 12, 11], "Screen": [9, 8, 8, 7, 7, 5, 4, 4]}
 cz.lines(visits, "month", ["Paper", "Screen"], theme="pink", title="A missing month cuts the ribbon",
          source="Invented numbers.").save(out / "lines.png", scale=0.6)
+
+cities = {"city": ["Milan", "Paris", "Lille"], "visits": [120, 95, 40]}
+cz.bars(cities, "city", "visits", title="Visits by city", theme="cream", highlight="Paris",
+        size=(1080, 760)).save(out / "first.png", scale=0.6)
+for theme in cz.THEMES:
+    cz.bars({"n": ["A", "B", "C"], "x": [9, 6, 4], "y": [5, 8, 2], "z": [3, 4, 6]}, "n", ["x", "y", "z"], theme=theme,
+            value_labels="none", size=(600, 560), margin=50).save(out / f"theme-{theme}.png", scale=0.6)

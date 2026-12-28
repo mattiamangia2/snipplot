@@ -1,5 +1,7 @@
+import re
 import xml.etree.ElementTree as ET
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -144,3 +146,14 @@ def test_names_keep_their_distance_from_bars_and_numbers(values, scale):
             right.append(x - wide if e.get("text-anchor") == "end" else x)
     right += [float(q.split(",")[0]) for e in root.iter(ns + "polygon") for q in e.get("points").split()]
     assert min(right) - max(left) >= LABEL_GAP * scale - 1
+
+
+def test_examples_of_the_readme_run(tmp_path, monkeypatch):
+    readme = (Path(__file__).parent.parent / "README.md").read_text("utf-8")
+    monkeypatch.chdir(tmp_path)
+    code = "\n".join(re.findall(r"```python\n(.*?)```", readme, re.S))
+    code = re.sub(r"^(cz\.\w+\(.*?\))$(?=\n\S|\n\n|\Z)", r"\1.svg()", code, flags=re.M | re.S)
+    exec(code, {})
+    assert {"visits.png", "small.png", "slow.gif"} <= {f.name for f in tmp_path.iterdir()}
+    for picture in re.findall(r"\]\((docs/[^)]+)\)", readme):
+        assert (Path(__file__).parent.parent / picture).exists()
