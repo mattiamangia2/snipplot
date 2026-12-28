@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 import chartzero as cz
+from chartzero.charts import LABEL_GAP
 from chartzero.data import format_number, nice_ticks
 from chartzero.paper import fit, text_width, wrap
 
@@ -126,3 +127,20 @@ def test_highlighted_ribbon_is_on_top():
     chart = cz.lines({"x": [1, 2], "a": [1, 2], "b": [2, 1]}, "x", ["a", "b"], highlight="a")
     svg = chart.svg()
     assert svg.rindex(f'stroke="{chart.theme.series[0]}"') > svg.rindex(f'stroke="{chart.theme.series[1]}"')
+
+
+@pytest.mark.parametrize("values", [[134, 110, 8, -14, -201], [-5, -900, -3, -2, -1], [5, 4, 3, 2, 1]])
+@pytest.mark.parametrize("scale", [0.6, 1])
+def test_names_keep_their_distance_from_bars_and_numbers(values, scale):
+    names = ["America", "Ireland", "A very long name for one single row", "West Indies", "Russia"]
+    chart = cz.bars({"n": names, "v": values}, "n", "v", scale=scale)
+    root, ns = ET.fromstring(chart.svg()), "{http://www.w3.org/2000/svg}"
+    left, right = [], []
+    for e in root.iter(ns + "text"):
+        x, wide = float(e.get("x")), text_width(e.text, float(e.get("font-size")))
+        if x == chart.margin:
+            left.append(x + wide)
+        else:
+            right.append(x - wide if e.get("text-anchor") == "end" else x)
+    right += [float(q.split(",")[0]) for e in root.iter(ns + "polygon") for q in e.get("points").split()]
+    assert min(right) - max(left) >= LABEL_GAP * scale - 1

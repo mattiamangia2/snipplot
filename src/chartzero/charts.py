@@ -12,6 +12,7 @@ from .theme import get_theme
 
 SIZES = {"square": (1080, 1080), "portrait": (1080, 1350), "reel": (1080, 1920), "wide": (1600, 900)}
 DIM = 0.25
+LABEL_GAP = 36  # free space between the names and everything else
 
 
 @lru_cache
@@ -134,13 +135,15 @@ class Bars(Chart):
         k, ink, count, bars = self.scale, self.theme.ink, len(self.rows), len(self.colors)
         if self.hidden:
             height -= 44 * k
-        row = min(height / count, 200 * k)
-        above = row >= (52 + 34 * bars) * k  # enough space to write the label over its bars
-        label_size = (38 if above else min(34, max(18, row / k * 0.62))) * k
+        row = min(height / count, 170 * k)
         if row < 18 * k:
             raise ValueError(f"{count} rows do not fit. Use `top=` to keep the biggest, or a taller size.")
+        label_size = min(38, max(18, row / k * 0.62)) * k
         value_size = min(34 * k, label_size)
-        room = 0 if above else min(0.36 * width, max(p.text_width(name, label_size) for name, _ in self.rows) + 18 * k)
+        # The names have their own column. Bars and numbers never come closer to it than LABEL_GAP.
+        lines_ = 2 if row >= label_size * 2.4 else 1
+        labels = [p.wrap(name, label_size, 0.36 * width, lines_) for name, _ in self.rows]
+        room = max(p.text_width(line, label_size) for words in labels for line in words) + LABEL_GAP * k
         numbers_ = [v for _, vs in self.rows for v in vs if v is not None]
         low, high = min(0, *numbers_), max(0, *numbers_)
         note = max((p.text_width(self.format(v), value_size) for v in numbers_), default=0) + 14 * k
@@ -149,27 +152,24 @@ class Bars(Chart):
         unit = (width - room - note - left_note) / ((high - low) or 1)
         zero = x + room + left_note - low * unit
         gap = min(5 * k, row * 0.05)
-        used = (label_size * 1.2 if above else 0)
-        thick = min(46 * k, (row * (0.9 if above else 0.82) - used - gap * (bars - 1)) / bars)
+        thick = min(46 * k, (row * 0.76 - gap * (bars - 1)) / bars)
         out = []
         for i, (name, values) in enumerate(self.rows):
             start, on = i * self.step, not self.highlight or name in self.highlight
             fade = 1 if on else DIM
-            block = used + thick * bars + gap * (bars - 1)
-            row_top = y + i * row + (0 if above else (row - block) / 2)
+            block = thick * bars + gap * (bars - 1)
+            row_top = y + i * row + (row - block) / 2
             seen = p.progress(t, start, 0.12)
-            if above:
-                out.append(p.text(x, row_top + label_size * 0.85, p.fit(name, label_size, width), label_size, ink,
-                                  opacity=seen * fade))
-            else:
-                out.append(p.text(x, row_top + block / 2 + label_size * 0.33, p.fit(name, label_size, room - 14 * k),
-                                  label_size, ink, opacity=seen * fade))
+            words = labels[i]
+            base = row_top + block / 2 + label_size * (0.33 - 0.54 * (len(words) - 1))
+            for number_, line in enumerate(words):
+                out.append(p.text(x, base + number_ * label_size * 1.08, line, label_size, ink, opacity=seen * fade))
             if low < 0:  # mark the zero next to the bars, never across a label
-                zero_top = row_top + used
+                zero_top = row_top
                 out.append(f'<path d="M{p.n(zero)} {p.n(zero_top - 6 * k)}V{p.n(row_top + block + 6 * k)}" '
                            f'stroke="{ink}" stroke-width="{p.n(3 * k)}"/>')
             for j, (value, color) in enumerate(zip(values, self.colors)):
-                begin, bar_y = start + j * 0.14, row_top + used + j * (thick + gap)
+                begin, bar_y = start + j * 0.14, row_top + j * (thick + gap)
                 middle = bar_y + thick / 2 + min(value_size, thick * 1.1) * 0.33
                 size = min(value_size, max(16 * k, thick * 1.1))
                 if value is None:
