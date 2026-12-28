@@ -272,7 +272,8 @@ class Lines(_Axes):
         ys = [b for *_, pts in self.series for _, b in pts if b is not None]
         to_x, to_y, axes = self._scales(xs, ys, box, self.zero, right, 14 * k)
         out, ends = [axes], []
-        for i, (name, color, points) in enumerate(self.series):
+        order = sorted(enumerate(self.series), key=lambda q: bool(self.highlight) and q[1][0] in self.highlight)
+        for i, (name, color, points) in order:  # the highlighted ribbon goes on top
             fade = 1 if not self.highlight or name in self.highlight else DIM
             shown = p.ease_out(p.progress(t, i * 0.75, 1.1))
             # A missing value cuts the ribbon: we never draw a line over a hole.
@@ -340,26 +341,33 @@ class Dots(_Axes):
         area = (x, y + 44 * k, width, height - 84 * k)
         to_x, to_y, axes = self._scales([q[0] for q in self.points], [q[1] for q in self.points], area, False, 0, radius)
         out.append(axes)
-        names, taken = [], []
-        for i, (a, b, name) in enumerate(self.points):
-            on = not self.highlight or str(name) in self.highlight
+        chosen = [bool(self.highlight) and str(name) in self.highlight for *_, name in self.points]
+        # Few dots: name them all. Many dots: only the highlighted ones.
+        named = [bool(name is not None and (on or not self.highlight and len(self.points) <= 12))
+                 for on, (*_, name) in zip(chosen, self.points)]
+        spots = [(to_x(a), to_y(b)) for a, b, _ in self.points]
+        taken = [(px - radius, py - radius, px + radius, py + radius)
+                 for (px, py), on in zip(spots, chosen) if on or not self.highlight]
+        size, gap, names = 30 * k, radius + 10 * k, []
+        for i in sorted(range(len(spots)), key=lambda i: chosen[i]):  # the highlighted dots go on top
+            (px, py), name = spots[i], self.points[i][2]
             grown = p.overshoot(p.progress(t, i * self.step, 0.35))
-            px, py = to_x(a), to_y(b)
             if grown > 0:
-                out.append(p.disc(px, py, radius * grown, color, 1 if on else DIM))
-            # Few dots: name them all. Many dots: only the highlighted ones.
-            if name is None or not (self.highlight and on or not self.highlight and len(self.points) <= 12):
+                out.append(p.disc(px, py, radius * grown, color, 1 if chosen[i] or not self.highlight else DIM))
+            if not named[i]:
                 continue
-            size = 30 * k
             wide = p.text_width(name, size)
-            left = px + radius + 10 * k + wide > x + width
-            tx = px - radius - 10 * k if left else px + radius + 10 * k
-            area_ = (tx - wide if left else tx, py - size * 0.6, tx if left else tx + wide, py + size * 0.5)
-            if any(area_[0] < q[2] and q[0] < area_[2] and area_[1] < q[3] and q[1] < area_[3] for q in taken):
-                continue
-            taken.append(area_)
-            names.append(p.text(tx, py + size * 0.33, name, size, ink, "end" if left else "start",
-                                p.progress(t, i * self.step + 0.3, 0.12)))
+            middle = min(max(px - wide / 2, x), x + width - wide)  # above or below, but inside the picture
+            places = [(px + gap, py + size * 0.33), (px - gap - wide, py + size * 0.33),
+                      (middle, py - gap), (middle, py + gap + size * 0.7)]
+            for tx, ty in places:
+                spot = (tx, ty - size * 0.75, tx + wide, ty + size * 0.2)
+                inside = spot[0] >= x and spot[2] <= x + width
+                if inside and not any(spot[0] < q[2] and q[0] < spot[2] and spot[1] < q[3] and q[1] < spot[3]
+                                      for q in taken):
+                    taken.append(spot)
+                    names.append(p.text(tx, ty, name, size, ink, opacity=p.progress(t, i * self.step + 0.3, 0.12)))
+                    break
         return "".join(out + names)
 
 
