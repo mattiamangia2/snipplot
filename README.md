@@ -10,10 +10,8 @@ You give it a table, you choose one of three charts, and it returns a picture or
 
 ## Install
 
-The library is not on PyPI yet. Download this repo, open a terminal in its folder and run:
-
 ```bash
-pip install ".[image]"
+pip install "snipplot[image]"
 ```
 
 You need Python 3.10 or newer. Without `[image]` the library has no dependencies, but it saves only SVG files.
