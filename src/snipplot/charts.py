@@ -1,12 +1,11 @@
 """The three charts. Each one is an object that can draw itself at any moment in time."""
 
 import base64
-from datetime import date
 from functools import lru_cache
 from importlib.resources import files
 
 from . import paper as p
-from .data import format_number, names_list, nice_ticks, numbers, positions, column, to_columns
+from .data import date_ticks, format_number, names_list, nice_ticks, numbers, positions, column, to_columns
 from .export import save
 from .theme import get_theme
 
@@ -222,8 +221,7 @@ class _Axes(Chart):
             if self.y_axis:
                 out.append(p.text(x + left - 14 * k, to_y(value) + size * 0.33, mark, size, ink, "end"))
         edge = -1e9
-        for value in nice_ticks(x_low, x_high, 5) if not self.dates else _date_ticks(x_low, x_high):
-            mark = self.x_format(value)
+        for value, mark in x_ticks(x_low, x_high, xs, self.dates, self.x_format):
             half = p.text_width(mark, size) / 2
             place = min(max(to_x(value), x + half), x + width - half)
             if place - half > edge + 16 * k:
@@ -232,9 +230,16 @@ class _Axes(Chart):
         return to_x, to_y, "".join(out)
 
 
-def _date_ticks(low, high):
-    count = 4
-    return sorted({round(low + (high - low) * i / count) for i in range(count + 1)})
+def x_ticks(low, high, values, dates, write):
+    """Where the x axis has its marks, and what they say. `write` is a function, or None for the default text."""
+    if dates:
+        return [(v, write(v) if write else mark) for v, mark in date_ticks(low, high)]
+    whole = all(v % 1 == 0 for v in values)
+    if whole and high - low == len(set(values)) - 1 < 12:  # 1, 2, 3... such as months: name them all
+        ticks = sorted(set(values))
+    else:
+        ticks = nice_ticks(low, high, 5, whole)
+    return [(v, write(v)) for v in ticks]
 
 
 class Lines(_Axes):
@@ -256,7 +261,7 @@ class Lines(_Axes):
             raise ValueError("Every value is missing, so there is nothing to draw.")
         self.y_axis, self.zero = y_axis, zero
         plain = lambda v: f"{v:g}"  # years must stay 1786, never 1,786
-        self.x_format = x_format or ((lambda v: date.fromordinal(int(v)).strftime("%d %b %Y")) if self.dates else plain)
+        self.x_format = x_format or (None if self.dates else plain)
         self.y_format = y_format or format_number
         self.highlight = None if highlight is None else set(names_list(highlight))
         if self.highlight and not self.highlight & set(shown):
@@ -324,7 +329,7 @@ class Dots(_Axes):
         if self.highlight and not self.highlight & {str(q[2]) for q in self.points}:
             raise ValueError(f"Nothing to highlight: {', '.join(sorted(self.highlight))} is not in the chart.")
         self.y_axis, self.x_name, self.y_name = y_axis, x, y
-        self.x_format = x_format or ((lambda v: date.fromordinal(int(v)).strftime("%d %b %Y")) if self.dates else format_number)
+        self.x_format = x_format or (None if self.dates else format_number)
         self.y_format = y_format or format_number
         self.step = min(0.12, 2.0 / len(self.points))
         self.duration = self.step * len(self.points) + 0.5

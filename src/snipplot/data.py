@@ -66,15 +66,44 @@ def names_list(value):
     return [value] if isinstance(value, str) else list(value)
 
 
-def nice_ticks(low, high, count=5):
+def nice_ticks(low, high, count=5, whole=False):
+    """Round numbers between low and high. With `whole`, never 2.5: half a month does not exist."""
     if high == low:
         return [low]
     raw = (high - low) / max(count, 1)
     power = 10 ** math.floor(math.log10(raw))
-    step = next(m * power for m in (1, 2, 2.5, 5, 10) if m * power >= raw * 0.999)
+    steps = [m * power for m in (1, 2, 2.5, 5, 10)]
+    step = next(s for s in steps if s >= raw * 0.999 and not (whole and s % 1)) if not whole or raw > 1 else 1
     first = math.ceil(low / step - 1e-9)
     last = math.floor(high / step + 1e-9)
     return [round(i * step, 10) for i in range(first, last + 1)]
+
+
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def date_ticks(low, high, count=6):
+    """Dates where a calendar would put them: [(place, label), ...]. At most `count`."""
+    first, last = math.ceil(low), math.floor(high)
+    if first > last:  # a few hours of one day
+        day = date.fromordinal(math.floor(low))
+        return [(low, f"{day.day} {MONTHS[day.month - 1]}")]
+    for step in (1, 2, 7, 14):
+        days = range(first, last + 1, step)
+        if len(days) <= count:
+            found = [date.fromordinal(d) for d in days]
+            return [(d.toordinal(), f"{d.day} {MONTHS[d.month - 1]}" + (f" {d.year}" if i == 0 else ""))
+                    for i, d in enumerate(found)]
+    a, b = date.fromordinal(first), date.fromordinal(last)
+    start, end = a.year * 12 + a.month - 1 + (a.day > 1), b.year * 12 + b.month - 1
+    for step in (1, 2, 3, 6):
+        months = range(math.ceil(start / step) * step, end + 1, step)
+        if len(months) <= count:
+            return [(date(m // 12, m % 12 + 1, 1).toordinal(),
+                     MONTHS[m % 12] + (f" {m // 12}" if i == 0 or m // 12 != months[i - 1] // 12 else ""))
+                    for i, m in enumerate(months)]
+    years = nice_ticks(math.ceil(start / 12), end // 12, count - 1, whole=True)
+    return [(date(int(y), 1, 1).toordinal(), str(int(y))) for y in years]
 
 
 def format_number(value):

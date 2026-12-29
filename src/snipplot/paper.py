@@ -71,6 +71,15 @@ def disc(x, y, radius, fill, opacity=1.0, transform=""):
                  "snip-shadow" if radius >= 14 else "snip-shadow-small")
 
 
+def wedge(x, y, radius, start, turn, fill, opacity=1.0, edge=""):
+    """A piece of a circle. Angles in radians, from the top, clockwise."""
+    if turn >= 2 * math.pi - 1e-9:
+        return disc(x, y, radius, fill, opacity)
+    a, b = ((x + radius * math.sin(q), y - radius * math.cos(q)) for q in (start, start + turn))
+    d = f"M{n(x)} {n(y)}L{n(a[0])} {n(a[1])}A{n(radius)} {n(radius)} 0 {int(turn > math.pi)} 1 {n(b[0])} {n(b[1])}Z"
+    return group(f'<path d="{d}" fill="{fill}"{edge}/>', opacity=opacity)
+
+
 def ribbon(points, width, fill, shown=1.0, opacity=1.0):
     """A folded strip through the points. `shown` goes from 0 to 1."""
     lengths = [math.dist(a, b) for a, b in zip(points, points[1:])]
@@ -85,6 +94,19 @@ def ribbon(points, width, fill, shown=1.0, opacity=1.0):
     return group(
         f'<path d="{d}" fill="none" stroke="{fill}" stroke-width="{n(width)}" '
         'stroke-linejoin="round" stroke-linecap="butt"/>', opacity=opacity)
+
+
+def readable_on(fill, ink, light="#FFF6EE", dark="#14142B"):
+    """The text colour with more contrast on `fill`. Only for #RRGGBB: other colours keep the ink."""
+    if len(fill) != 7 or fill[0] != "#":
+        return ink
+
+    def shine(color):
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
+
+    return light if shine(light) / shine(fill) > shine(fill) / shine(dark) else dark
 
 
 # ---- text

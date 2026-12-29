@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "snipplot"
-version = "0.1.0"
-description = "Charts made of cut paper: bars, lines and dots as SVG, PNG, GIF or MP4"
+version = "0.2.0"
+description = "Charts made of cut paper: bars, lines, dots, pies, roses, heat maps and timelines as SVG, PNG, GIF or MP4"
 dynamic = ["readme"]
 requires-python = ">=3.10"
 license = "MIT AND OFL-1.1"
